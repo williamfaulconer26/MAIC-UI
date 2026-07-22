@@ -1,0 +1,32 @@
+{
+  "videoType": "revision_summary",
+  "subject": "Life Sciences",
+  "topic": "DNA and Protein Synthesis",
+  "grade": "Grade 12",
+  "curriculum": "CAPS",
+  "exam": "NSC",
+  "title": "DNA and Protein Synthesis Revision Summary",
+  "sections": [
+    {
+      "heading": "DNA stores genetic information",
+      "body": "DNA contains the instructions that cells use to make proteins.",
+      "type": "definition"
+    },
+    {
+      "heading": "Protein synthesis has two main stages",
+      "body": "Transcription happens in the nucleus and translation happens at the ribosome.",
+      "type": "explanation"
+    },
+    {
+      "heading": "Exam tip",
+      "body": "Know the difference between DNA, mRNA, tRNA and amino acids.",
+      "type": "tip"
+    },
+    {
+      "heading": "Quick recap",
+      "body": "DNA codes for proteins through transcription and translation.",
+      "type": "recap"
+    }
+  ],
+  "mascotEnabled": true
+}

@@ -187,7 +187,7 @@ class FastGenerator(BaseGenerator):
         if response:
             return self._extract_html_from_response(response)
 
-        return self._generate_fallback_html([], analysis, user_preferences)
+        raise Exception("AI provider returned empty response or failed")
 
     async def _generate_metadata_and_interactive(self, procedural_concepts: List[Dict],
                                                 analysis: Dict, user_preferences: Dict) -> Dict:
@@ -307,7 +307,7 @@ class FastGenerator(BaseGenerator):
         if response:
             return self._extract_json_from_response(response)
 
-        return self._generate_fallback_metadata(analysis, user_preferences)
+        raise Exception("AI provider returned empty response or failed")
 
     async def _call_ai_provider(self, prompt: str, thinking_enabled: bool = True) -> Optional[str]:
         """

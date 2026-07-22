@@ -83,7 +83,10 @@ class TestHTMLValidator:
         """Test HTML with Tailwind responsive classes."""
         html_responsive = """<!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"></head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
 <body>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         <div class="p-4 md:p-6">响应式内容</div>
@@ -127,6 +130,7 @@ class TestContentValidator:
 <html lang="zh-CN">
 <head><meta charset="UTF-8"></head>
 <body>
+    <h1>中文标题</h1>
     <p>Placeholder text here</p>
 </body>
 </html>"""
@@ -150,7 +154,7 @@ class TestContentValidator:
     <h2>概念二</h2>
     <p>概念二的详细说明</p>
     <h3>主题一</h3>
-    <p>主题一的详细说明</p>
+    <p>主题一的详细说明并提到概念三</p>
 </body>
 </html>"""
         is_valid, issues = self.validator.validate_content_completeness(html_complete, analysis)
@@ -204,9 +208,10 @@ class TestSimulationValidator:
     def test_validate_pendulum_physics(self):
         """Test pendulum physics validation."""
         valid_pendulum = """
-        const g = 9.8;
+        const gravity = 9.8;
         const length = 100;
-        const period = 2 * Math.PI * Math.sqrt(length / g);
+        const period = 2 * Math.PI * Math.sqrt(length / gravity);
+        const theta = angle * Math.sin(t);
         """
         is_valid, issues = self.validator.validate_physics(valid_pendulum, "pendulum")
         assert is_valid

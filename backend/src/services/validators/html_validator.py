@@ -37,7 +37,7 @@ class HTMLValidator:
 
         # Check for DOCTYPE
         if '<!DOCTYPE html>' not in html:
-            issues.append("警告：缺少 <!DOCTYPE html> 声明")
+            issues.append("错误：缺少 <!DOCTYPE html> 声明")
 
         # Check for html tags
         if '<html' not in html:

@@ -258,7 +258,7 @@ class SimulationValidator:
 
         # Check for simulation container
         if 'canvas' not in html.lower():
-            issues.append("建议：模拟应使用 canvas 元素进行渲染")
+            issues.append("错误：模拟应使用 canvas 元素进行渲染")
 
         # Check for control buttons
         if 'button' not in html.lower():

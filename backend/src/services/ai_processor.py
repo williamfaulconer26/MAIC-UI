@@ -61,10 +61,11 @@ except ImportError as e:
 # Import AI providers
 
 try:
-    from zai import ZhipuAiClient
-    ZHIPU_AVAILABLE = True
+    from cerebras.cloud.sdk import Cerebras
+    CEREBRAS_AVAILABLE = True
 except ImportError:
-    ZHIPU_AVAILABLE = False
+    CEREBRAS_AVAILABLE = False
+ZHIPU_AVAILABLE = CEREBRAS_AVAILABLE
 
 try:
     from anthropic import Anthropic
@@ -501,10 +502,10 @@ class ChineseProvider(AIProvider):
             if self.backend == "anthropic":
                 api_key = os.getenv("ANTHROPIC_API_KEY")
             else:
-                api_key = os.getenv("ZHIPU_API_KEY")
+                api_key = os.getenv("CEREBRAS_API_KEY") or os.getenv("ZHIPU_API_KEY")
 
         if not api_key:
-            env_var = "ANTHROPIC_API_KEY" if self.backend == "anthropic" else "ZHIPU_API_KEY"
+            env_var = "ANTHROPIC_API_KEY" if self.backend == "anthropic" else "CEREBRAS_API_KEY"
             raise ValueError(f"API key not provided. Set {env_var} environment variable or pass api_key parameter.")
 
         # Initialize appropriate client
@@ -520,17 +521,19 @@ class ChineseProvider(AIProvider):
 
             self.anthropic_client = Anthropic(**client_kwargs)
             self.zhipu_client = None
+            self.cerebras_client = None
             self.text_model = model
             logger.info(f"🎨 ChineseProvider initialized with Anthropic backend, model: {self.model}")
-        else:  # zhipu
-            if not ZHIPU_AVAILABLE:
-                raise ImportError("Zhipu AI SDK not installed. Install with: pip install zai-sdk")
+        else:  # zhipu (now Cerebras)
+            if not CEREBRAS_AVAILABLE:
+                raise ImportError("Cerebras SDK not installed. Install with: pip install cerebras-cloud-sdk")
 
-            self.zhipu_client = ZhipuAiClient(api_key=api_key)
+            self.cerebras_client = Cerebras(api_key=api_key)
+            self.zhipu_client = self.cerebras_client  # for backward compatibility
             self.anthropic_client = None
-            self.default_text_model = os.getenv("ZHIPU_TEXT_MODEL", "glm-4.6")
+            self.default_text_model = "gemma-4-31b"
             self.text_model = self.default_text_model
-            logger.info(f"🎨 ChineseProvider initialized with Zhipu backend, model: {self.model}")
+            logger.info(f"🎨 ChineseProvider initialized with Cerebras backend, model: {self.text_model}")
 
     def _detect_backend(self, model: str) -> str:
         """Detect which backend to use based on model name."""
@@ -560,28 +563,47 @@ class ChineseProvider(AIProvider):
         return grade_mapping.get(grade_level, f"年级{grade_level}")
 
     async def _run_zhipu_call(self, model: str, messages: List[Dict], thinking_params: Optional[Dict] = None, max_tokens: Optional[int] = None) -> Any:
-        """Run synchronous Zhipu API call in a thread pool to avoid blocking the event loop.
+        """Run synchronous Cerebras API call in a thread pool to avoid blocking the event loop.
 
         Args:
-            model: Model name to use
+            model: Model name to use (ignored, defaulting to gemma-4-31b)
             messages: List of message dicts
-            thinking_params: Optional thinking parameters
+            thinking_params: Optional thinking parameters (ignored)
             max_tokens: Optional max tokens limit for response
         """
-        if self.zhipu_client is None:
-            raise RuntimeError("Zhipu client not initialized. This provider is configured for Anthropic.")
+        if self.cerebras_client is None:
+            raise RuntimeError("Cerebras client not initialized. This provider is configured for Anthropic.")
 
         def _make_sync_call():
-            params = {
-                "model": model,
-                "messages": messages,
-            }
-            if thinking_params:
-                params["thinking"] = thinking_params
-            if max_tokens:
-                params["max_tokens"] = max_tokens
+            # Standardize and sanitize messages for Cerebras (pure text only)
+            sanitized_messages = []
+            for msg in messages:
+                role = msg.get("role", "user")
+                content = msg.get("content", "")
+                if isinstance(content, list):
+                    text_parts = []
+                    for block in content:
+                        if isinstance(block, dict):
+                            if block.get("type") == "text":
+                                text_parts.append(block.get("text", ""))
+                    sanitized_messages.append({"role": role, "content": "\n".join(text_parts)})
+                else:
+                    sanitized_messages.append({"role": role, "content": str(content)})
 
-            return self.zhipu_client.chat.completions.create(**params)
+            params = {
+                "model": "gemma-4-31b",
+                "messages": sanitized_messages,
+                "temperature": 0.2,
+                "top_p": 1,
+                "stream": False,
+                "reasoning_effort": "medium"
+            }
+            if max_tokens:
+                params["max_completion_tokens"] = max_tokens
+            else:
+                params["max_completion_tokens"] = 4096
+
+            return self.cerebras_client.chat.completions.create(**params)
 
         loop = asyncio.get_event_loop()
         response = await loop.run_in_executor(None, _make_sync_call)
@@ -1109,7 +1131,7 @@ document.addEventListener("DOMContentLoaded", function() {
         """Get the name of the AI provider."""
         if self.backend == "anthropic":
             return f"ChineseProvider-Anthropic ({self.model})"
-        return f"ChineseProvider-Zhipu ({self.model})"
+        return f"ChineseProvider-Cerebras ({self.model})"
 
     async def _generate_html_content(self, procedural_concepts: List[Dict], analysis: Dict, user_preferences: Dict) -> str:
         """Generate HTML content only."""
@@ -1921,12 +1943,20 @@ class AIProcessor:
                 img_base64 = base64.b64encode(buffered.getvalue()).decode()
                 encode_time = time.time() - encode_start
 
+                # Extract text using PyMuPDF if possible
+                try:
+                    page_text = page.get_text()
+                except Exception as text_err:
+                    logger.warning(f"Failed to extract text for page {page_num+1}: {text_err}")
+                    page_text = ""
+
                 processed_images.append({
                     "page": page_num + 1,
                     "image_data": img_base64,
                     "format": "PNG",
                     "width": pix.width,
-                    "height": pix.height
+                    "height": pix.height,
+                    "text": page_text
                 })
 
             doc.close()
@@ -1982,7 +2012,8 @@ class AIProcessor:
                         "format": "JPEG",
                         "width": 800,
                         "height": 1000,
-                        "is_fallback": True
+                        "is_fallback": True,
+                        "text": text
                     })
 
                 return processed_images

@@ -61,9 +61,9 @@ class TestChineseProvider:
                 pytest.skip("ZHIPU_API_KEY not set in environment")
 
             provider = ChineseProvider(api_key=api_key)
-            assert provider.get_provider_name() == "Zhipu"
+            assert "Cerebras" in provider.get_provider_name() or "Zhipu" in provider.get_provider_name()
             assert provider.model == "glm-4.6v"
-            print("✅ Zhipu provider created successfully")
+            print("✅ Zhipu/Cerebras provider created successfully")
 
         except ImportError:
             pytest.skip("Zhipu AI SDK not installed")
