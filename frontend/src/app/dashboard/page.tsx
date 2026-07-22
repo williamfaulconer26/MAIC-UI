@@ -12,9 +12,8 @@ import { ConceptInputForm } from '@/components/pdf/ConceptInputForm'
 import PPTUploadForm from '@/components/ppt-viewer/PPTUploadForm'
 
 const API_BASE_URL =
-  process.env.NODE_ENV === 'production'
-    ? '/api'
-    : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === 'production' ? '/api' : 'http://localhost:8000/api')
 
 interface Document {
   id: number
@@ -127,6 +126,13 @@ export default function DashboardPage() {
                     className="mb-2 w-full rounded-xl px-3 py-2.5 text-left text-lg font-semibold text-slate-800 transition hover:bg-slate-50"
                   >
                     {t('dashboard.template_library')}
+                  </button>
+                  <button
+                    onClick={() => router.push('/revision-video')}
+                    className="mb-2 w-full rounded-xl px-3 py-2.5 text-left text-lg font-semibold text-slate-800 transition hover:bg-slate-50 flex items-center gap-2"
+                  >
+                    <span>📹</span>
+                    <span>AI Revision Videos</span>
                   </button>
                   <button
                     onClick={() => router.push('/public_documents')}
@@ -391,6 +397,50 @@ export default function DashboardPage() {
                     {resourceType === 'pdf' && <PDFUploadForm hideTypeSelector initialType="pdf" />}
                     {resourceType === 'ppt' && <PPTUploadForm embedded />}
                     {resourceType === 'concept' && <ConceptInputForm />}
+                  </div>
+
+                  {/* Cozy Study Center, Revision Videos & Subject Cards */}
+                  <div className="mt-8 p-6 bg-gradient-to-r from-[#FAF8F5] to-[#FFF0F5] rounded-3xl border-2 border-[#FFD3E3] shadow-sm">
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-2xl">📹</span>
+                          <h3 className="text-xl font-bold text-[#17120F]">Orminco EduBudy Revision Videos</h3>
+                        </div>
+                        <p className="text-sm text-[#7A6557] mt-1">Turn your notes, topics, or Tutor Buddy answers into high-quality CAPS/NSC study videos.</p>
+                      </div>
+                      <button
+                        onClick={() => router.push('/revision-video')}
+                        className="px-6 py-3 bg-[#FF75A9] text-white font-bold rounded-xl shadow-md hover:bg-[#E05D90] transition duration-200 text-sm"
+                      >
+                        Generate Video &rarr;
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {[
+                        { name: "Physical Sciences", color: "from-[#FCE7F3] to-[#FBCFE8]", border: "border-[#F472B6]", desc: "Newton's laws, organic chemistry, electrodynamics." },
+                        { name: "Mathematics", color: "from-[#E0F2FE] to-[#BAE6FD]", border: "border-[#38BDF8]", desc: "Calculus, geometry, trigonometry, functions." },
+                        { name: "Life Sciences", color: "from-[#DCFCE7] to-[#BBF7D0]", border: "border-[#4ADE80]", desc: "DNA, genetics, homeostasis, evolution." },
+                        { name: "Business Studies", color: "from-[#FEF3C7] to-[#FDE68A]", border: "border-[#FBBF24]", desc: "Legislation, business environments, CSR." }
+                      ].map((sub) => (
+                        <div
+                          key={sub.name}
+                          className={`bg-gradient-to-br ${sub.color} p-4 rounded-2xl border-2 ${sub.border} shadow-sm flex flex-col justify-between`}
+                        >
+                          <div>
+                            <h4 className="font-bold text-[#17120F] text-base">{sub.name}</h4>
+                            <p className="text-xs text-[#7A6557] mt-1 mb-4 leading-relaxed">{sub.desc}</p>
+                          </div>
+                          <button
+                            onClick={() => router.push(`/revision-video?subject=${encodeURIComponent(sub.name)}`)}
+                            className="w-full py-2 bg-white hover:bg-[#FAF8F5] text-[#17120F] border border-[#17120F] text-xs font-bold rounded-lg transition text-center"
+                          >
+                            Create Revision Video
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div id="documents-panel" className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

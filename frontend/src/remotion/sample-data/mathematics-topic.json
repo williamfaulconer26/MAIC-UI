@@ -1,0 +1,32 @@
+{
+  "videoType": "revision_summary",
+  "subject": "Mathematics",
+  "topic": "Calculus - Derivative from First Principles",
+  "grade": "Grade 12",
+  "curriculum": "CAPS",
+  "exam": "NSC",
+  "title": "Derivative from First Principles Revision",
+  "sections": [
+    {
+      "heading": "Definition of derivative",
+      "body": "The derivative is the gradient of a curve at any point. We use the limit formula to find it from first principles.",
+      "type": "definition"
+    },
+    {
+      "heading": "The limit formula",
+      "body": "f'(x) = lim_{h -> 0} [f(x + h) - f(x)] / h",
+      "type": "explanation"
+    },
+    {
+      "heading": "NSC Exam Tip",
+      "body": "Always write down 'lim_{h -> 0}' in every line until you actually substitute h = 0. Failing to do so costs easy marks!",
+      "type": "tip"
+    },
+    {
+      "heading": "Let's Recap",
+      "body": "Calculate f(x+h), expand/simplify f(x+h) - f(x), divide by h, and let h tend to 0.",
+      "type": "recap"
+    }
+  ],
+  "mascotEnabled": true
+}

@@ -22,6 +22,7 @@ export default function Navigation({ user, onLogout }: NavigationProps) {
     { href: '/dashboard', label: '交互资源生成' },
     { href: '/ppt-upload', label: '上传PPT' },
     { href: '/templates', label: '模板库' },
+    { href: '/revision-video', label: 'AI Revision Videos' },
     { href: '/public_documents', label: '查看公开文档' },
   ]
 

@@ -113,7 +113,7 @@ class ContentValidator:
                 missing_concepts.append(concept)
 
         if missing_concepts:
-            issues.append(f"警告：以下关键概念未在内容中找到：{', '.join(missing_concepts)}")
+            issues.append(f"错误：以下关键概念未在内容中找到：{', '.join(missing_concepts)}")
 
         # Check for main topics
         missing_topics = []
